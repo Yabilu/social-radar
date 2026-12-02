@@ -2,6 +2,7 @@ name: Weekly Social Radar Reminder
 
 on:
   schedule:
+    # Jeden Samstag um 07:00 UTC (= 08:00 MEZ / 09:00 MESZ in Deutschland)
     - cron: '0 7 * * 6'
   workflow_dispatch:
 
@@ -13,10 +14,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.12'
 
@@ -28,8 +29,10 @@ jobs:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           SPREADSHEET_ID: ${{ vars.VITE_SPREADSHEET_ID }}
           APP_URL: 'https://yabilu.github.io/social-radar/'
+          # Kanal 1: Telegram (kompatibel mit bestehendem Telegram-Bot)
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          # Kanal 2 (Optional): E-Mail per SMTP (z. B. Gmail App-Passwort)
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
           SMTP_USER: ${{ secrets.SMTP_USER }}
