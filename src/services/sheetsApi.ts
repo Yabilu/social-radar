@@ -85,7 +85,7 @@ export async function fetchContactRows(
     const range = `${escapeSheetTitle(targetSheet)}!A1:F1000`;
     const url = `${SHEETS_API_BASE}/${encodeURIComponent(
       spreadsheetId
-    )}/values/${encodeURIComponent(range)}?valueRenderOption=FORMATTED_STRING`;
+    )}/values/${encodeURIComponent(range)}?valueRenderOption=FORMATTED_VALUE`;
     return sheetsFetch<{ values?: string[][] }>(accessToken, url);
   };
 

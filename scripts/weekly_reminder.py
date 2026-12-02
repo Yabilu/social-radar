@@ -141,7 +141,7 @@ def fetch_sheet_values(token: str, spreadsheet_id: str) -> list[list[str]]:
     def get_range(sheet_title: str) -> requests.Response:
         escaped = sheet_title.replace("'", "''")
         rng = quote(f"'{escaped}'!A1:F1000", safe="")
-        url = f"{SHEETS_API_BASE}/{spreadsheet_id}/values/{rng}?valueRenderOption=FORMATTED_STRING"
+        url = f"{SHEETS_API_BASE}/{spreadsheet_id}/values/{rng}?valueRenderOption=FORMATTED_VALUE"
         return requests.get(url, headers=headers, timeout=20)
 
     res = get_range(DEFAULT_SHEET_NAME)
