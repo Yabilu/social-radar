@@ -174,6 +174,8 @@ def send_telegram(bot_token: str, chat_id: str, html_message: str) -> None:
         "disable_web_page_preview": True,
     }
     res = requests.post(url, json=payload, timeout=20)
+    if not res.ok:
+        print(f"Telegram API Fehler ({res.status_code}): {res.text}", file=sys.stderr)
     res.raise_for_status()
     print("Telegram-Benachrichtigung erfolgreich gesendet.")
 
