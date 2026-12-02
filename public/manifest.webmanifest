@@ -1,0 +1,38 @@
+{
+  "name": "Social Radar – Personal CRM",
+  "short_name": "Social Radar",
+  "description": "Persönliches Beziehungs-Management & Geburtstags-Radar mit Google Sheets als Datenbank.",
+  "start_url": "/social-radar/",
+  "scope": "/social-radar/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#4f46e5",
+  "lang": "de-DE",
+  "icons": [
+    {
+      "src": "/social-radar/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/social-radar/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/social-radar/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/social-radar/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

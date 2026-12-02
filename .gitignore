@@ -1,0 +1,8 @@
+node_modules
+dist
+public/icons/*.png
+.DS_Store
+.env
+.env.local
+__pycache__/
+*.pyc
