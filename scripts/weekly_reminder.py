@@ -175,8 +175,14 @@ def send_telegram(bot_token: str, chat_id: str, html_message: str) -> None:
     }
     res = requests.post(url, json=payload, timeout=20)
     if not res.ok:
-        print(f"Telegram API Fehler ({res.status_code}): {res.text}", file=sys.stderr)
-    res.raise_for_status()
+        err_code = None
+        try:
+            err_code = res.json().get("error_code")
+        except Exception:
+            err_code = None
+        code_info = f", error_code={err_code}" if err_code is not None else ""
+        print(f"Telegram API Fehler (HTTP {res.status_code}{code_info}).", file=sys.stderr)
+        raise RuntimeError(f"Telegram API Fehler (HTTP {res.status_code}{code_info})")
     print("Telegram-Benachrichtigung erfolgreich gesendet.")
 
 
@@ -199,7 +205,7 @@ def send_email_smtp(
         server.starttls()
         server.login(user, password)
         server.send_message(msg)
-    print(f"E-Mail erfolgreich an {recipient} gesendet.")
+    print("E-Mail erfolgreich gesendet.")
 
 
 def write_step_summary(markdown_text: str) -> None:
@@ -338,16 +344,14 @@ def main() -> int:
     tg_message = "\n".join(tg_lines)
     plain_message = "\n".join(plain_lines)
 
-    print(plain_message)
-    write_step_summary("## 📡 Social Radar – Wochen-Check\n\n```\n" + plain_message + "\n```")
-
-    sent_any = False
+    tg_sent = False
+    email_sent = False
 
     tg_token = (os.getenv("TELEGRAM_BOT_TOKEN") or "").strip()
     tg_chat = (os.getenv("TELEGRAM_CHAT_ID") or "").strip()
     if tg_token and tg_chat:
         send_telegram(tg_token, tg_chat, tg_message[:4000])
-        sent_any = True
+        tg_sent = True
 
     smtp_user = (os.getenv("SMTP_USER") or "").strip()
     smtp_pass = (os.getenv("SMTP_PASSWORD") or "").strip()
@@ -364,12 +368,33 @@ def main() -> int:
             subject=f"📡 Social Radar Wochen-Check ({date_str})",
             plain_body=plain_message,
         )
-        sent_any = True
+        email_sent = True
 
-    if not sent_any:
+    tg_status = "ja" if tg_sent else "nein"
+    email_status = "ja" if email_sent else "nein"
+    stats_line = (
+        f"Check ({date_str}): {len(upcoming_birthdays)} Geburtstag(e) (7 Tage), "
+        f"{len(overdue_or_due)} überfällig/heute fällig, "
+        f"{len(due_soon)} bald fällig, "
+        f"{never_logged_count} ohne Erst-Datum. "
+        f"Telegram gesendet: {tg_status}, E-Mail gesendet: {email_status}."
+    )
+    print(stats_line)
+    write_step_summary(
+        "## 📡 Social Radar – Wochen-Check\n\n"
+        f"- Datum: `{date_str}`\n"
+        f"- Geburtstage (nächste 7 Tage): **{len(upcoming_birthdays)}**\n"
+        f"- Überfällig / heute fällig: **{len(overdue_or_due)}**\n"
+        f"- Bald fällig: **{len(due_soon)}**\n"
+        f"- Ohne Erst-Datum: **{never_logged_count}**\n"
+        f"- Telegram gesendet: **{tg_status}**\n"
+        f"- E-Mail gesendet: **{email_status}**\n"
+    )
+
+    if not (tg_sent or email_sent):
         print(
             "Hinweis: Weder Telegram-Secrets (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID) "
-            "noch SMTP-Secrets (SMTP_USER / SMTP_PASSWORD) gesetzt – Ausgabe nur im Actions-Summary."
+            "noch SMTP-Secrets (SMTP_USER / SMTP_PASSWORD) gesetzt – kein Versand erfolgt."
         )
 
     return 0
